@@ -1,13 +1,48 @@
+function getCatalogCountSummary() {
+    const productList = Array.isArray(window.products) ? window.products : [];
+    const jarCount = productList.filter(productRecord => productRecord.type === 'jar').length;
+    const stickCount = productList.filter(productRecord => productRecord.type === 'stick').length;
+    return { totalCount: productList.length, jarCount, stickCount };
+}
+
+function formatPromoTagText(rawTag, totalCount) {
+    return String(rawTag || '').replace(/\{count\}/g, String(totalCount));
+}
+
+function setElementTextIfPresent(elId, textVal) {
+    const targetEl = document.getElementById(elId);
+    if (targetEl) targetEl.textContent = textVal;
+}
+
+function syncDynamicProductCounts() {
+    const { totalCount, jarCount, stickCount } = getCatalogCountSummary();
+    setElementTextIfPresent('nav-products', `รายการสินค้า (${totalCount} ตะกร้า)`);
+    setElementTextIfPresent('mobile-nav-products', `รายการสินค้า (${totalCount} ตะกร้า)`);
+    setElementTextIfPresent('hero-product-count', String(totalCount));
+    setElementTextIfPresent('products-section-heading', `รายการยาดมสมุนไพร (${totalCount} ตะกร้าแยก)`);
+    setElementTextIfPresent('btn-filter-all', `ทั้งหมด (${totalCount} ตะกร้า)`);
+    setElementTextIfPresent('promo-count-tag', `เซ็ตสุดคุ้ม ${totalCount} ตะกร้า`);
+
+    const jarBtn = document.getElementById('btn-filter-jar');
+    if (jarBtn) jarBtn.innerHTML = `<i class="fa-solid fa-jar mr-1.5"></i> แบบกระปุกสมุนไพร 20g (${jarCount})`;
+    const stickBtn = document.getElementById('btn-filter-stick');
+    if (stickBtn) stickBtn.innerHTML = `<i class="fa-solid fa-capsules mr-1.5"></i> แบบแท่งลูกกลิ้ง 10 ml (${stickCount})`;
+}
+
 function renderPromotions() {
     if (typeof renderPromoCarousel === 'function') {
         renderPromoCarousel();
     }
     const container = document.getElementById('promotions-grid');
     if (!container) return;
-    container.innerHTML = PROMOTIONS.map(promo => `
+    const { totalCount } = getCatalogCountSummary();
+    container.innerHTML = PROMOTIONS.map(promo => {
+        const tagText = formatPromoTagText(promo.tag, totalCount);
+        const tagIdAttr = String(promo.tag || '').includes('{count}') ? ' id="promo-count-tag"' : '';
+        return `
         <div class="bg-white p-6 rounded-2xl border border-soulin-mint smooth-shadow space-y-3 flex flex-col justify-between hover:border-soulin-light transition-all">
             <div>
-                <span class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-md ${escapeHtml(promo.badgeBg)} mb-3">${escapeHtml(promo.tag)}</span>
+                <span${tagIdAttr} class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-md ${escapeHtml(promo.badgeBg)} mb-3">${escapeHtml(tagText)}</span>
                 <h3 class="font-bold text-slate-800 text-base">${escapeHtml(promo.title)}</h3>
                 <p class="text-xs text-slate-500 mt-2 leading-relaxed">${escapeHtml(promo.desc)}</p>
             </div>
@@ -15,7 +50,8 @@ function renderPromotions() {
                 ดูสินค้าร่วมรายการ <i class="fa-solid fa-chevron-right text-[10px]"></i>
             </button>
         </div>
-    `).join('');
+    `;
+    }).join('');
 }
 
 function filterProducts(type) {
@@ -92,6 +128,7 @@ function renderProductCard(productRecord) {
 }
 
 function renderProducts(filter = window.currentProductFilter || 'all') {
+    syncDynamicProductCounts();
     const grid = document.getElementById('products-grid');
     if (!grid) return;
     const filtered = filter === 'all'

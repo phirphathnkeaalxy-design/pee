@@ -101,7 +101,7 @@
         <!-- Mobile Navigation Menu -->
         <div id="mobile-menu" class="hidden md:hidden border-t border-emerald-100 bg-white px-4 pt-2 pb-4 space-y-2">
             <button onclick="switchTab('home'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 text-soulin-dark hover:bg-soulin-mint rounded-md font-medium text-sm">หน้าหลัก & โปรโมชั่น</button>
-            <button onclick="switchTab('products'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 text-soulin-dark hover:bg-soulin-mint rounded-md font-medium text-sm">รายการสินค้า (8 ตะกร้า)</button>
+            <button onclick="switchTab('products'); toggleMobileMenu()" id="mobile-nav-products" class="block w-full text-left py-2 px-3 text-soulin-dark hover:bg-soulin-mint rounded-md font-medium text-sm">รายการสินค้า (8 ตะกร้า)</button>
             <button onclick="switchTab('orders'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 text-soulin-dark hover:bg-soulin-mint rounded-md font-medium text-sm">คำสั่งซื้อของฉัน</button>
             <button onclick="switchTab('admin'); toggleMobileMenu()" id="admin-mobile-nav" class="hidden w-full text-left py-2 px-3 text-amber-800 bg-amber-50 rounded-md font-medium text-sm">ระบบบริหารแอดมิน</button>
         </div>
@@ -135,7 +135,7 @@
                     </p>
                     <div class="pt-2 flex flex-wrap gap-4">
                         <button onclick="switchTab('products')" class="bg-white text-soulin-dark font-semibold px-6 py-3 rounded-xl shadow-lg hover:bg-soulin-mint transition-all text-xs sm:text-sm">
-                            ช้อปสินค้าทั้งหมด 8 รูปแบบ <i class="fa-solid fa-arrow-right ml-2 text-xs"></i>
+                            ช้อปสินค้าทั้งหมด <span id="hero-product-count">8</span> รูปแบบ <i class="fa-solid fa-arrow-right ml-2 text-xs"></i>
                         </button>
                     </div>
                 </div>
@@ -168,8 +168,8 @@
         <section id="page-products" class="hidden space-y-8">
             <div class="text-center max-w-2xl mx-auto space-y-2">
                 <span class="bg-soulin-mint text-soulin-primary text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-widest">SOULIN Catalog</span>
-                <h2 class="text-3xl font-bold text-soulin-dark">รายการยาดมสมุนไพร (8 ตะกร้าแยก)</h2>
-                <p class="text-xs sm:text-sm text-slate-600">เลือก 4 สูตรในรูปแบบที่คุณชอบ: แบบกระปุกสมุนไพรหมัก (Herbal Jar) หรือ แบบแท่งหัวลูกกลิ้ง (Roller Stick)</p>
+                <h2 id="products-section-heading" class="text-3xl font-bold text-soulin-dark">รายการยาดมสมุนไพร (8 ตะกร้าแยก)</h2>
+                <p class="text-xs sm:text-sm text-slate-600">เลือกสูตรสมุนไพรในรูปแบบที่คุณชอบ: แบบกระปุกสมุนไพรหมัก (Herbal Jar) หรือ แบบแท่งหัวลูกกลิ้ง (Roller Stick)</p>
             </div>
 
             <!-- Category Filter Tabs -->
