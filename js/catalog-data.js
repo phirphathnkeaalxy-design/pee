@@ -9,7 +9,7 @@ const DEFAULT_PRODUCTS = [
         stock: 50,
         iconClass: 'fa-jar',
         badgeText: 'กระปุกสมุนไพร 20g',
-        img: 'https://cdn.imagetourls.com/uploads/tyImg/kWb97MRJ.jpg'
+        img: 'https://lyllujgfvutdeasqpzry.supabase.co/storage/v1/object/public/soulin-images/products/jar-1-1795355798163-5tdgiz.jpg'
     },
     {
         id: 'jar-2',
@@ -21,7 +21,7 @@ const DEFAULT_PRODUCTS = [
         stock: 40,
         iconClass: 'fa-jar',
         badgeText: 'กระปุกสมุนไพร 20g',
-        img: 'https://cdn.imagetourls.com/uploads/tyImg/1bnCzbMsn.jpg'
+        img: 'https://lyllujgfvutdeasqpzry.supabase.co/storage/v1/object/public/soulin-images/products/jar-2-1795356003418-2p37k6.jpg'
     },
     {
         id: 'jar-3',
@@ -33,7 +33,7 @@ const DEFAULT_PRODUCTS = [
         stock: 35,
         iconClass: 'fa-jar',
         badgeText: 'กระปุกสมุนไพร 20g',
-        img: 'https://cdn.imagetourls.com/uploads/tyImg/1heuOdjNT.jpg'
+        img: 'https://lyllujgfvutdeasqpzry.supabase.co/storage/v1/object/public/soulin-images/products/jar-3-1795356031178-cbobi4.jpg'
     },
     {
         id: 'jar-4',
@@ -45,7 +45,7 @@ const DEFAULT_PRODUCTS = [
         stock: 30,
         iconClass: 'fa-jar',
         badgeText: 'กระปุกสมุนไพร 20g',
-        img: 'https://cdn.imagetourls.com/uploads/tyImg/zqxQsznY.jpg'
+        img: 'https://lyllujgfvutdeasqpzry.supabase.co/storage/v1/object/public/soulin-images/products/jar-4-1795356055755-t3ay3r.jpg'
     },
     {
         id: 'stick-1',
@@ -57,7 +57,7 @@ const DEFAULT_PRODUCTS = [
         stock: 60,
         iconClass: 'fa-capsules',
         badgeText: 'แท่งลูกกลิ้ง 10 ml',
-        img: 'https://cdn.imagetourls.com/uploads/tyImg/qLwjLNbX.jpg'
+        img: 'https://lyllujgfvutdeasqpzry.supabase.co/storage/v1/object/public/soulin-images/products/stick-1-1795356087172-gazept.jpg'
     },
     {
         id: 'stick-2',
@@ -69,7 +69,7 @@ const DEFAULT_PRODUCTS = [
         stock: 45,
         iconClass: 'fa-capsules',
         badgeText: 'แท่งลูกกลิ้ง 10 ml',
-        img: 'https://cdn.imagetourls.com/uploads/tyImg/BRhnXw8s.jpg'
+        img: 'https://lyllujgfvutdeasqpzry.supabase.co/storage/v1/object/public/soulin-images/products/stick-2-1795356111520-2vyoeq.jpg'
     },
     {
         id: 'stick-3',
@@ -81,7 +81,7 @@ const DEFAULT_PRODUCTS = [
         stock: 50,
         iconClass: 'fa-capsules',
         badgeText: 'แท่งลูกกลิ้ง 10 ml',
-        img: 'https://cdn.imagetourls.com/uploads/tyImg/jkfoXhaj.jpg'
+        img: 'https://lyllujgfvutdeasqpzry.supabase.co/storage/v1/object/public/soulin-images/products/stick-3-1795356129157-07n3zk.jpg'
     },
     {
         id: 'stick-4',
@@ -93,7 +93,7 @@ const DEFAULT_PRODUCTS = [
         stock: 40,
         iconClass: 'fa-capsules',
         badgeText: 'แท่งลูกกลิ้ง 10 ml',
-        img: 'https://cdn.imagetourls.com/uploads/tyImg/rdkCFbnq.jpg'
+        img: 'https://lyllujgfvutdeasqpzry.supabase.co/storage/v1/object/public/soulin-images/products/stick-4-1795356146769-9nywle.jpg'
     }
 ];
 
@@ -133,7 +133,7 @@ const DEFAULT_CMS_CONFIG = {
     title: 'สูดความสดชื่น\nลึกถึงดวงวิญญาณ',
     tag: '100% Natural Organic Herbs',
     subtitle: 'สัมผัสความผ่อนคลายกับยาดมสมุนไพรธรรมชาติแท้ SOULIN คัดสรรวัตถุดิบสมุนไพรกว่า 10 ชนิด เพื่อการเยียวยาจิตใจและคืนความสดชื่นในทุกๆ วัน',
-    img: 'https://cdn.phototourl.com/anon/2026-11-17-6fd33c34-28bf-4b63-b3ff-7da85f10f787.png',
+    img: './assets/soulin-logo.svg',
     gsheetWebhook: '',
     paymentConfig: { ...DEFAULT_PAYMENT_CONFIG }
 };

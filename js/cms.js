@@ -197,8 +197,25 @@ function refreshCmsSubPanels() {
     if (typeof renderAdminPaymentSettings === 'function') renderAdminPaymentSettings();
 }
 
+function resolveSafeCmsHeroImg(rawImg) {
+    const cleaned = sanitizeImageUrl(rawImg);
+    if (!cleaned || /cdn\.phototourl\.com\/anon\//i.test(cleaned)) {
+        return DEFAULT_CMS_CONFIG.img;
+    }
+    return cleaned;
+}
+
+function applyImgWithFallback(imgEl, targetSrc, fallbackSrc) {
+    if (!imgEl) return;
+    imgEl.onerror = () => {
+        imgEl.onerror = null;
+        imgEl.src = fallbackSrc;
+    };
+    imgEl.src = targetSrc;
+}
+
 function renderCMS() {
-    const safeImg = sanitizeImageUrl(window.cmsConfig.img) || DEFAULT_CMS_CONFIG.img;
+    const safeImg = resolveSafeCmsHeroImg(window.cmsConfig.img);
     const setText = (elId, textVal) => {
         const el = document.getElementById(elId);
         if (el) el.innerText = textVal;
@@ -211,15 +228,13 @@ function renderCMS() {
     setText('hero-title', window.cmsConfig.title || DEFAULT_CMS_CONFIG.title);
     setText('hero-tag', window.cmsConfig.tag || DEFAULT_CMS_CONFIG.tag);
     setText('hero-subtitle', window.cmsConfig.subtitle || DEFAULT_CMS_CONFIG.subtitle);
-    const heroImg = document.getElementById('hero-img-display');
-    if (heroImg) heroImg.src = safeImg;
+    applyImgWithFallback(document.getElementById('hero-img-display'), safeImg, DEFAULT_CMS_CONFIG.img);
 
     setInputVal('cms-input-title', window.cmsConfig.title || DEFAULT_CMS_CONFIG.title);
     setInputVal('cms-input-tag', window.cmsConfig.tag || DEFAULT_CMS_CONFIG.tag);
     setInputVal('cms-input-subtitle', window.cmsConfig.subtitle || DEFAULT_CMS_CONFIG.subtitle);
     setInputVal('cms-input-img-data', safeImg);
-    const previewImg = document.getElementById('cms-img-preview');
-    if (previewImg) previewImg.src = safeImg;
+    applyImgWithFallback(document.getElementById('cms-img-preview'), safeImg, DEFAULT_CMS_CONFIG.img);
     const previewBox = document.getElementById('cms-img-preview-container');
     if (previewBox) previewBox.classList.remove('hidden');
     refreshCmsSubPanels();
