@@ -131,6 +131,18 @@ function renderRemainingPagesInBackground() {
     }
 }
 
+function setNavButtonsDisabled(buttonIds, isDisabled) {
+    buttonIds.forEach(id => {
+        const btn = getEbookEl(id);
+        if (btn) btn.disabled = isDisabled;
+    });
+}
+
+function isAtFinalBookView(curr, total) {
+    const isLandscape = Boolean(ebookState.pageFlip && ebookState.pageFlip.getOrientation() === 'landscape');
+    return isLandscape ? (curr + 1 >= total) : (curr >= total);
+}
+
 function syncEbookNavigationUi() {
     const curr = ebookState.currentPage;
     const total = ebookState.totalPages;
@@ -143,16 +155,26 @@ function syncEbookNavigationUi() {
         sliderEl.max = String(Math.max(1, total));
         sliderEl.value = String(curr);
     }
-    const atStart = curr <= 1;
-    const atEnd = curr >= total;
-    ['btn-first-page', 'btn-prev-page', 'btn-prev-side'].forEach(id => {
-        const btn = getEbookEl(id);
-        if (btn) btn.disabled = atStart;
-    });
-    ['btn-next-page', 'btn-last-page', 'btn-next-side'].forEach(id => {
-        const btn = getEbookEl(id);
-        if (btn) btn.disabled = atEnd;
-    });
+    setNavButtonsDisabled(['btn-first-page', 'btn-prev-page', 'btn-prev-side'], curr <= 1);
+    setNavButtonsDisabled(['btn-next-page', 'btn-last-page', 'btn-next-side'], isAtFinalBookView(curr, total));
+}
+
+function flipNextPage() {
+    renderSurroundingPages(Math.min(ebookState.totalPages, ebookState.currentPage + 1));
+    if (ebookState.pageFlip) {
+        ebookState.pageFlip.flipNext('top');
+        return;
+    }
+    flipToPageNumber(ebookState.currentPage + 1);
+}
+
+function flipPrevPage() {
+    renderSurroundingPages(Math.max(1, ebookState.currentPage - 1));
+    if (ebookState.pageFlip) {
+        ebookState.pageFlip.flipPrev('top');
+        return;
+    }
+    flipToPageNumber(ebookState.currentPage - 1);
 }
 
 function flipToPageNumber(targetPage) {
@@ -160,7 +182,7 @@ function flipToPageNumber(targetPage) {
     ebookState.currentPage = clamped;
     renderSurroundingPages(clamped);
     if (ebookState.pageFlip) {
-        ebookState.pageFlip.flip(clamped - 1);
+        ebookState.pageFlip.turnToPage(clamped - 1);
     }
     syncEbookNavigationUi();
 }
@@ -174,6 +196,8 @@ function mountPageFlipInstance(startPage) {
     ebookState.renderedPages.clear();
 
     const { pageW, pageH } = computeBookDimensions(ebookState.aspectRatio, ebookState.isSpreadMode);
+    bookEl.style.width = `${ebookState.isSpreadMode ? pageW * 2 : pageW}px`;
+    bookEl.style.height = `${pageH}px`;
     for (let idx = 1; idx <= ebookState.totalPages; idx += 1) {
         bookEl.appendChild(buildPageSlotElement(idx));
     }
@@ -181,7 +205,7 @@ function mountPageFlipInstance(startPage) {
     const pageFlip = new window.St.PageFlip(bookEl, {
         width: pageW,
         height: pageH,
-        size: 'stretch',
+        size: 'fixed',
         minWidth: 280,
         maxWidth: 1200,
         minHeight: 160,
@@ -190,7 +214,7 @@ function mountPageFlipInstance(startPage) {
         usePortrait: !ebookState.isSpreadMode,
         drawShadow: true,
         maxShadowOpacity: 0.45,
-        flippingTime: 620,
+        flippingTime: 550,
         startPage: Math.max(0, startPage - 1),
         mobileScrollSupport: false
     });
@@ -246,10 +270,21 @@ function toggleFullscreenMode() {
 }
 
 function handleEbookKeydown(keyEvt) {
-    if (keyEvt.key === 'ArrowRight') flipToPageNumber(ebookState.currentPage + 1);
-    else if (keyEvt.key === 'ArrowLeft') flipToPageNumber(ebookState.currentPage - 1);
+    if (keyEvt.key === 'ArrowRight') flipNextPage();
+    else if (keyEvt.key === 'ArrowLeft') flipPrevPage();
     else if (keyEvt.key === 'Home') flipToPageNumber(1);
     else if (keyEvt.key === 'End') flipToPageNumber(ebookState.totalPages);
+}
+
+function scheduleResizeRemount() {
+    if (ebookState.resizeTimer) clearTimeout(ebookState.resizeTimer);
+    ebookState.resizeTimer = setTimeout(() => {
+        if (!ebookState.pdfDoc) return;
+        mountPageFlipInstance(ebookState.currentPage);
+        renderSurroundingPages(ebookState.currentPage);
+        renderRemainingPagesInBackground();
+        syncEbookNavigationUi();
+    }, 250);
 }
 
 function bindEbookControls() {
@@ -258,10 +293,10 @@ function bindEbookControls() {
         if (el) el.addEventListener('click', handler);
     };
     clickBind('btn-first-page', () => flipToPageNumber(1));
-    clickBind('btn-prev-page', () => flipToPageNumber(ebookState.currentPage - 1));
-    clickBind('btn-prev-side', () => flipToPageNumber(ebookState.currentPage - 1));
-    clickBind('btn-next-page', () => flipToPageNumber(ebookState.currentPage + 1));
-    clickBind('btn-next-side', () => flipToPageNumber(ebookState.currentPage + 1));
+    clickBind('btn-prev-page', flipPrevPage);
+    clickBind('btn-prev-side', flipPrevPage);
+    clickBind('btn-next-page', flipNextPage);
+    clickBind('btn-next-side', flipNextPage);
     clickBind('btn-last-page', () => flipToPageNumber(ebookState.totalPages));
     clickBind('btn-zoom-out', () => updateZoomLevel(-10));
     clickBind('btn-zoom-in', () => updateZoomLevel(10));
@@ -272,6 +307,7 @@ function bindEbookControls() {
     const sliderEl = getEbookEl('ebook-page-slider');
     if (sliderEl) sliderEl.addEventListener('input', evt => flipToPageNumber(evt.target.value));
     document.addEventListener('keydown', handleEbookKeydown);
+    window.addEventListener('resize', scheduleResizeRemount);
 }
 
 async function loadPdfDocumentWithFallback(pdfUrl) {
