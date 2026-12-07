@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOULIN E-Book | คู่มือการใช้งานเว็บไซต์</title>
+    <meta name="description" content="คู่มือการใช้งานเว็บไซต์ SOULIN โซลอิน แบบ E-Book พลิกหน้าอ่านออนไลน์">
+    <meta name="theme-color" content="#162E22">
+    <link rel="icon" type="image/svg+xml" href="./assets/soulin-logo.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="./js/tailwind-config.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./css/styles.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
+    <script defer src="./js/manual-ebook.js"></script>
+</head>
+<body class="min-h-screen flex flex-col ebook-studio-bg text-white font-sans select-none">
+
+    <!-- TOP HEADER -->
+    <header id="ebook-header" class="sticky top-0 z-40 bg-[#0F2218]/90 backdrop-blur-md border-b border-emerald-200/15">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <a href="./soulin.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-emerald-100 transition-colors">
+                    <i class="fa-solid fa-arrow-left text-[11px]"></i> กลับหน้าร้าน
+                </a>
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-white/95 p-1 flex items-center justify-center shadow flex-shrink-0">
+                        <img src="./assets/soulin-logo.svg" alt="SOULIN" class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-sm sm:text-base font-bold text-white leading-tight">คู่มือการใช้งาน SOULIN</h1>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">E-Book</span>
+                        </div>
+                        <p class="text-[11px] text-emerald-200/75 hidden sm:block">ลากมุมหน้ากระดาษหรือใช้ปุ่มซ้าย-ขวาเพื่อเปิดอ่านทีละหน้า</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" id="btn-toggle-spread" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-emerald-100 inline-flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-book-open text-[11px]"></i> <span>2 หน้าคู่</span>
+                </button>
+                <button type="button" id="btn-toggle-thumbs" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-emerald-100 inline-flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-images text-[11px]"></i> <span>สารบัญหน้า</span>
+                </button>
+                <button type="button" id="btn-fullscreen" class="hidden sm:inline-flex px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-emerald-100 items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-expand text-[11px]"></i> <span>เต็มจอ</span>
+                </button>
+                <a href="./assets/soulin-manual.pdf" download="SOULIN-Manual.pdf" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0B1912] text-xs font-bold inline-flex items-center gap-1.5 shadow transition-colors">
+                    <i class="fa-solid fa-download text-[11px]"></i> <span class="hidden sm:inline">ดาวน์โหลด PDF</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN E-BOOK STAGE -->
+    <main id="ebook-stage-shell" class="relative flex-1 flex items-center justify-center overflow-hidden px-2 sm:px-10 py-4 sm:py-6">
+        <!-- Side Quick Nav (Desktop) -->
+        <button type="button" id="btn-prev-side" aria-label="หน้าก่อนหน้า" class="hidden md:flex fixed left-4 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 border border-white/20 backdrop-blur-md items-center justify-center text-white shadow-lg transition-all disabled:opacity-30 disabled:cursor-not-allowed">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button type="button" id="btn-next-side" aria-label="หน้าถัดไป" class="hidden md:flex fixed right-4 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 border border-white/20 backdrop-blur-md items-center justify-center text-white shadow-lg transition-all disabled:opacity-30 disabled:cursor-not-allowed">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <!-- Loading Overlay -->
+        <div id="ebook-loading" class="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#0F2218]/90 backdrop-blur-sm p-6 text-center space-y-4">
+            <div class="w-16 h-16 rounded-2xl bg-white/95 p-2 shadow-xl animate-pulse">
+                <img src="./assets/soulin-logo.svg" alt="SOULIN" class="w-full h-full object-contain">
+            </div>
+            <div class="space-y-1.5">
+                <p id="ebook-progress-text" class="text-sm font-semibold text-emerald-100">กำลังเตรียมหนังสือ E-Book คู่มือการใช้งาน...</p>
+                <p class="text-xs text-emerald-200/70">กรุณารอสักครู่</p>
+            </div>
+            <div class="w-64 h-2 bg-white/15 rounded-full overflow-hidden">
+                <div id="ebook-progress-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 12%"></div>
+            </div>
+        </div>
+
+        <!-- Error Fallback -->
+        <div id="ebook-error" class="hidden relative z-30 max-w-md w-full bg-[#13291E] border border-red-400/30 rounded-3xl p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-red-500/20 text-red-300 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="space-y-1">
+                <h2 class="text-base font-bold text-white">ไม่สามารถแสดงผล E-Book บนเบราว์เซอร์นี้ได้</h2>
+                <p id="ebook-error-detail" class="text-xs text-emerald-100/75">คุณสามารถเปิดหรือดาวน์โหลดไฟล์ PDF โดยตรงได้ด้านล่าง</p>
+            </div>
+            <a href="./assets/soulin-manual.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0B1912] text-xs font-bold shadow">
+                <i class="fa-solid fa-file-pdf"></i> เปิดไฟล์ PDF โดยตรง
+            </a>
+        </div>
+
+        <!-- Flipbook Viewport -->
+        <div id="ebook-zoom-wrap" class="relative z-10 flex items-center justify-center w-full max-w-6xl">
+            <div id="ebook-flipbook" class="mx-auto shadow-2xl rounded-xl"></div>
+        </div>
+    </main>
+
+    <!-- THUMBNAIL STRIP DRAWER -->
+    <aside id="ebook-thumbs-drawer" class="hidden z-30 bg-[#0D1E15]/95 border-t border-emerald-200/15 px-4 py-3">
+        <div id="ebook-thumbs-list" class="max-w-7xl mx-auto flex gap-3 overflow-x-auto pb-1 custom-scrollbar"></div>
+    </aside>
+
+    <!-- BOTTOM CONTROL DOCK -->
+    <footer id="ebook-controls" class="sticky bottom-0 z-40 bg-[#0F2218]/92 backdrop-blur-md border-t border-emerald-200/15">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-first-page" title="หน้าแรก" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-xs flex items-center justify-center disabled:opacity-35"><i class="fa-solid fa-angles-left"></i></button>
+                <button type="button" id="btn-prev-page" title="หน้าก่อนหน้า" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-xs flex items-center justify-center disabled:opacity-35"><i class="fa-solid fa-chevron-left"></i></button>
+                <span class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-semibold text-emerald-100 whitespace-nowrap">หน้า <span id="ebook-page-current">1</span> / <span id="ebook-page-total">1</span></span>
+                <button type="button" id="btn-next-page" title="หน้าถัดไป" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-xs flex items-center justify-center disabled:opacity-35"><i class="fa-solid fa-chevron-right"></i></button>
+                <button type="button" id="btn-last-page" title="หน้าสุดท้าย" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-xs flex items-center justify-center disabled:opacity-35"><i class="fa-solid fa-angles-right"></i></button>
+            </div>
+
+            <div class="flex-1 min-w-[140px] max-w-md flex items-center">
+                <input type="range" id="ebook-page-slider" min="1" max="1" value="1" aria-label="เลือกหน้า E-Book" class="w-full accent-emerald-400 cursor-pointer">
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-zoom-out" title="ย่อ" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-xs flex items-center justify-center"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                <span id="ebook-zoom-label" class="w-12 text-center text-xs font-semibold text-emerald-100">100%</span>
+                <button type="button" id="btn-zoom-in" title="ขยาย" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-xs flex items-center justify-center"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

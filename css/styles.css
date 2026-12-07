@@ -97,3 +97,27 @@ body {
         animation: none;
     }
 }
+
+.ebook-studio-bg {
+    background: radial-gradient(circle at 50% 35%, #234734 0%, #162E22 52%, #0B1912 100%);
+}
+
+.ebook-page {
+    background: #FAF9F6;
+    box-shadow: inset 0 0 22px rgba(22, 46, 34, 0.08);
+    overflow: hidden;
+    position: relative;
+    user-select: none;
+}
+
+.ebook-page canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+}
+
+#ebook-zoom-wrap {
+    transition: transform 0.2s ease;
+    transform-origin: center center;
+}
