@@ -9,6 +9,8 @@ const ebookState = {
     aspectRatio: 16 / 9,
     isSpreadMode: false,
     zoomLevel: 100,
+    lastStageWidth: 0,
+    lastStageHeight: 0,
     renderedPages: new Set(),
     renderedThumbs: new Set(),
     renderQueue: Promise.resolve()
@@ -41,8 +43,10 @@ function hideEbookLoading() {
 
 function computeBookDimensions(aspectRatio, isSpreadMode) {
     const stageEl = getEbookEl('ebook-stage-shell');
-    const availW = stageEl ? Math.max(320, stageEl.clientWidth - 96) : 960;
-    const availH = stageEl ? Math.max(220, stageEl.clientHeight - 40) : 540;
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const hPad = isMobile ? 16 : 96;
+    const availW = stageEl ? Math.max(260, stageEl.clientWidth - hPad) : 960;
+    const availH = stageEl ? Math.max(180, stageEl.clientHeight - 36) : 540;
     const targetSingleW = isSpreadMode ? Math.floor(availW / 2) : availW;
     let pageW = Math.min(targetSingleW, 1120);
     let pageH = Math.round(pageW / aspectRatio);
@@ -50,7 +54,7 @@ function computeBookDimensions(aspectRatio, isSpreadMode) {
         pageH = availH;
         pageW = Math.round(pageH * aspectRatio);
     }
-    return { pageW: Math.max(280, pageW), pageH: Math.max(160, pageH) };
+    return { pageW: Math.max(240, pageW), pageH: Math.max(135, pageH) };
 }
 
 function buildPageSlotElement(pageNum) {
@@ -187,16 +191,38 @@ function flipToPageNumber(targetPage) {
     syncEbookNavigationUi();
 }
 
+function recreateFlipbookHost() {
+    if (ebookState.pageFlip) {
+        ebookState.pageFlip.destroy();
+        ebookState.pageFlip = null;
+    }
+    const zoomWrap = getEbookEl('ebook-zoom-wrap');
+    if (!zoomWrap) return getEbookEl('ebook-flipbook');
+    zoomWrap.innerHTML = '';
+    const freshBookEl = document.createElement('div');
+    freshBookEl.id = 'ebook-flipbook';
+    freshBookEl.className = 'mx-auto shadow-2xl rounded-xl';
+    zoomWrap.appendChild(freshBookEl);
+    return freshBookEl;
+}
+
+function recordStageSnapshot() {
+    const stageEl = getEbookEl('ebook-stage-shell');
+    if (!stageEl) return;
+    ebookState.lastStageWidth = stageEl.clientWidth;
+    ebookState.lastStageHeight = stageEl.clientHeight;
+}
+
 function mountPageFlipInstance(startPage) {
-    const bookEl = getEbookEl('ebook-flipbook');
-    if (!bookEl || !window.St || !window.St.PageFlip) return;
+    if (!window.St || !window.St.PageFlip) return;
+    const bookEl = recreateFlipbookHost();
+    if (!bookEl) return;
 
-    if (ebookState.pageFlip) ebookState.pageFlip.destroy();
-    bookEl.innerHTML = '';
     ebookState.renderedPages.clear();
-
-    const { pageW, pageH } = computeBookDimensions(ebookState.aspectRatio, ebookState.isSpreadMode);
-    bookEl.style.width = `${ebookState.isSpreadMode ? pageW * 2 : pageW}px`;
+    recordStageSnapshot();
+    const effectiveSpread = ebookState.isSpreadMode && (typeof window === 'undefined' || window.innerWidth >= 768);
+    const { pageW, pageH } = computeBookDimensions(ebookState.aspectRatio, effectiveSpread);
+    bookEl.style.width = `${effectiveSpread ? pageW * 2 : pageW}px`;
     bookEl.style.height = `${pageH}px`;
     for (let idx = 1; idx <= ebookState.totalPages; idx += 1) {
         bookEl.appendChild(buildPageSlotElement(idx));
@@ -206,12 +232,12 @@ function mountPageFlipInstance(startPage) {
         width: pageW,
         height: pageH,
         size: 'fixed',
-        minWidth: 280,
+        minWidth: 240,
         maxWidth: 1200,
-        minHeight: 160,
+        minHeight: 135,
         maxHeight: 720,
         showCover: false,
-        usePortrait: !ebookState.isSpreadMode,
+        usePortrait: !effectiveSpread,
         drawShadow: true,
         maxShadowOpacity: 0.45,
         flippingTime: 550,
@@ -276,10 +302,18 @@ function handleEbookKeydown(keyEvt) {
     else if (keyEvt.key === 'End') flipToPageNumber(ebookState.totalPages);
 }
 
+function hasStageSizeChanged() {
+    const stageEl = getEbookEl('ebook-stage-shell');
+    if (!stageEl) return false;
+    const dx = Math.abs(stageEl.clientWidth - ebookState.lastStageWidth);
+    const dy = Math.abs(stageEl.clientHeight - ebookState.lastStageHeight);
+    return dx >= 20 || dy >= 20;
+}
+
 function scheduleResizeRemount() {
     if (ebookState.resizeTimer) clearTimeout(ebookState.resizeTimer);
     ebookState.resizeTimer = setTimeout(() => {
-        if (!ebookState.pdfDoc) return;
+        if (!ebookState.pdfDoc || !hasStageSizeChanged()) return;
         mountPageFlipInstance(ebookState.currentPage);
         renderSurroundingPages(ebookState.currentPage);
         renderRemainingPagesInBackground();
